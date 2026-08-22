@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kartavya VION - SIH</title>
+    
+    <!-- Tailwind CSS (No Build Required) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: '#1B2A47',
+                        gold: '#D4AF37',
+                        silver: '#E0E4E8',
+                        alert: { green: '#4CAF50', amber: '#FFC107', red: '#D32F2F' }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Chart.js for Operational Dashboard -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-[#F0F2F5] text-navy font-sans antialiased min-h-screen overflow-x-hidden">
+
+    <!-- ========================================== -->
+    <!-- 1. SPLASH SCREEN (Logo Popup) -->
+    <!-- ========================================== -->
+    <div id="splashScreen" class="fixed inset-0 bg-navy z-[100] flex flex-col items-center justify-center transition-opacity duration-700 ease-in-out">
+        <!-- Logo Image Reference -->
+        <img src="WhatsApp Image 2026-08-22 at 18.40.33.jpeg" alt="Kartavya VION Logo" class="w-48 h-48 animate-pulse rounded-full shadow-2xl mb-6 border-4 border-gold object-cover">
+        <h1 class="text-4xl font-black text-white tracking-widest uppercase">Kartavya VION</h1>
+        <p class="text-gold tracking-widest mt-3 text-sm font-bold uppercase animate-bounce">System Initializing...</p>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2. LOGIN PORTAL -->
+    <!-- ========================================== -->
+    <div id="loginScreen" class="hidden fixed inset-0 bg-[#F0F2F5] z-[90] flex items-center justify-center transition-opacity duration-500 opacity-0">
+        <div class="bg-white p-8 rounded-2xl shadow-2xl max-w-md w-full border-t-8 border-navy relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-20 h-20 bg-gold rounded-bl-full opacity-20"></div>
+            
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 rounded-full border-2 border-gold bg-navy text-white mx-auto flex items-center justify-center text-3xl shadow-inner mb-4">🛡️</div>
+                <h2 class="text-2xl font-black text-navy">Secure Gateway</h2>
+                <p class="text-sm text-gray-500 mt-1">CAPF Welfare Monitoring System</p>
+            </div>
+
+            <form onsubmit="handleLogin(event)" class="space-y-5">
+                <div>
+                    <label class="font-bold text-sm text-navy block mb-1">Service Number / ID</label>
+                    <input type="text" required placeholder="e.g. CAPF-8402" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:border-gold outline-none transition-all">
+                </div>
+                <div>
+                    <label class="font-bold text-sm text-navy block mb-1">Secure Password</label>
+                    <input type="password" required placeholder="••••••••" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:border-gold outline-none transition-all">
+                </div>
+                <div>
+                    <label class="font-bold text-sm text-navy block mb-1">Select Access Role</label>
+                    <select id="loginRole" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gold focus:border-gold outline-none bg-white">
+                        <option value="personnel">Serviceman (Self-Assessment)</option>
+                        <option value="commander">Welfare Officer (Dashboard)</option>
+                    </select>
+                </div>
+                <button id="loginBtn" type="submit" class="w-full bg-navy hover:bg-[#121c2e] text-gold font-bold py-3.5 rounded-lg transition-all shadow-lg mt-4 flex items-center justify-center gap-2">
+                    <span>Authenticate</span> 🔒
+                </button>
+            </form>
+            <p class="text-center text-[10px] text-gray-400 mt-6 uppercase tracking-wider">Restricted Government Portal</p>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 3. MAIN APPLICATION (Hidden until login) -->
+    <!-- ========================================== -->
+    <div id="mainApp" class="hidden hidden-app transition-opacity duration-500 opacity-0">
+        
+        <!-- Global Header -->
+        <header class="bg-navy text-white p-3 md:p-4 shadow-lg border-b-4 border-gold sticky top-0 z-40">
+            <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-4">
+                <div class="flex items-center gap-3">
+                    <img src="WhatsApp Image 2026-08-22 at 18.40.33.jpeg" alt="Logo" class="w-10 h-10 rounded-full border-2 border-gold shadow-inner object-cover">
+                    <div>
+                        <h1 class="font-extrabold text-lg md:text-xl tracking-wider" id="appTitle">KARTAVYA VION</h1>
+                        <p class="text-xs text-gray-300 italic" id="tagline">Support, Not Surveillance</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleLanguage()" class="bg-[#24375A] hover:bg-[#2e4570] text-gray-200 border border-gold/50 text-xs px-3 py-1.5 rounded-md font-semibold transition-all">
+                        🌐 <span id="langBtnText">हिन्दी (Hindi)</span>
+                    </button>
+                    <select id="roleToggle" onchange="switchView()" class="bg-white text-navy font-bold px-3 py-1.5 rounded shadow-sm text-sm border-2 border-gold outline-none">
+                        <option value="personnel">Personnel View</option>
+                        <option value="commander">Commander View</option>
+                    </select>
+                    <button onclick="logout()" class="text-xs text-red-400 hover:text-red-300 font-bold px-2">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Network Status -->
+        <div class="bg-[#E2E7EC] border-b border-gray-300 text-[11px] text-gray-600 px-4 py-1.5 text-center font-medium" id="networkStatus">
+            📡 Network Availability: Operational (Local Cache Active)
+        </div>
+
+        <!-- Main Container -->
+        <main class="max-w-7xl mx-auto p-4 md:p-6 mt-2">
+
+            <!-- PERSONNEL VIEW -->
+            <div id="personnelView" class="block max-w-lg mx-auto space-y-6">
+                <div class="bg-white rounded-xl shadow-md p-5 border-l-4 border-navy flex justify-between items-center">
+                    <div>
+                        <span class="text-xs font-bold text-gold uppercase tracking-wider">Authenticated</span>
+                        <h2 class="text-xl font-black text-navy mt-1">CAPF-8402</h2>
+                        <p class="text-xs text-gray-500 mt-0.5">Deployment: Northern Sector</p>
+                    </div>
+                    <span class="bg-green-100 text-green-800 font-bold text-xs px-2.5 py-1 rounded-full">Active Duty</span>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="bg-white p-3 rounded-lg shadow-sm border border-gray-200 text-center">
+                        <span class="text-xs text-gray-500 font-semibold block" id="lblHeartRate">Heart Rate[cite: 1]</span>
+                        <span class="text-lg font-black text-navy mt-1 block">71 <span class="text-xs font-normal text-gray-400">BPM</span></span>
+                    </div>
+                    <div class="bg-white p-3 rounded-lg shadow-sm border border-gray-200 text-center">
+                        <span class="text-xs text-gray-500 font-semibold block" id="lblNutrition">Nutrition[cite: 1]</span>
+                        <span class="text-lg font-black text-navy mt-1 block">8.5 <span class="text-xs font-normal text-gray-400">/10</span></span>
+                    </div>
+                    <div class="bg-white p-3 rounded-lg shadow-sm border border-gray-200 text-center">
+                        <span class="text-xs text-gray-500 font-semibold block" id="lblActivity">Activity[cite: 1]</span>
+                        <span class="text-lg font-black text-navy mt-1 block">14k <span class="text-xs font-normal text-gray-400">Steps</span></span>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-md p-6 border-t-4 border-gold">
+                    <h3 class="text-lg font-bold text-navy mb-4" id="lblCheckin">Daily Wellness Check-in</h3>
+                    <form onsubmit="submitForm(event)" class="space-y-5">
+                        <div>
+                            <label class="font-semibold block mb-1 text-sm text-gray-700" id="lblStress">Stress Level (1-10)</label>
+                            <input type="range" class="w-full accent-navy h-2 bg-gray-200 rounded-lg cursor-pointer" min="1" max="10" value="5">
+                        </div>
+                        <div>
+                            <label class="font-semibold block mb-1 text-sm text-gray-700" id="lblSleep">Sleep & Rest Quality (1-10)[cite: 1]</label>
+                            <input type="range" class="w-full accent-navy h-2 bg-gray-200 rounded-lg cursor-pointer" min="1" max="10" value="6">
+                        </div>
+                        <div>
+                            <label class="font-semibold block mb-1 text-sm text-gray-700" id="lblWorkload">Perceived Workload (1-10)</label>
+                            <input type="range" class="w-full accent-navy h-2 bg-gray-200 rounded-lg cursor-pointer" min="1" max="10" value="7">
+                        </div>
+                        <button type="submit" class="w-full bg-navy hover:bg-[#121c2e] text-gold font-bold py-3.5 rounded-lg transition-colors text-sm shadow-md" id="btnSubmit">
+                            Log Daily Check-in
+                        </button>
+                    </form>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-md p-5 border-t-4 border-green-500">
+                    <h3 class="font-bold text-navy mb-3" id="lblRewards">Rewards & Badges[cite: 1]</h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-slate-50 border border-slate-200 p-3 rounded-lg text-center">
+                            <span class="text-2xl block">🏅</span>
+                            <span class="text-xs font-bold block mt-1" id="lblStreak">7-Day Streak</span>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 p-3 rounded-lg text-center">
+                            <span class="text-2xl block">⭐</span>
+                            <span class="text-xs font-bold block mt-1" id="lblPoints">1,200 Points</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COMMANDER VIEW -->
+            <div id="commanderView" class="hidden space-y-6">
+                <div class="flex justify-between items-end border-b border-gray-300 pb-4">
+                    <div>
+                        <h2 class="text-2xl md:text-3xl font-black text-navy" id="dashTitle">Force Welfare Dashboard</h2>
+                        <p class="text-sm text-gray-500 mt-1" id="dashSub">Predictive behavioral analytics & proactive triage.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white p-5 rounded-xl shadow-sm border-l-4 border-alert-red">
+                        <span class="text-xs font-bold text-gray-500 uppercase">High Risk Cases</span>
+                        <div class="text-3xl font-black text-alert-red mt-2">1</div>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl shadow-sm border-l-4 border-alert-amber">
+                        <span class="text-xs font-bold text-gray-500 uppercase">Leave Denials (Return)[cite: 1]</span>
+                        <div class="text-3xl font-black text-navy mt-2">6</div>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl shadow-sm border-l-4 border-navy">
+                        <span class="text-xs font-bold text-gray-500 uppercase">Avg Workload</span>
+                        <div class="text-3xl font-black text-navy mt-2">7.1</div>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl shadow-sm border-l-4 border-alert-green">
+                        <span class="text-xs font-bold text-gray-500 uppercase">Force Readiness</span>
+                        <div class="text-3xl font-black text-alert-green mt-2">82%</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 lg:col-span-2">
+                        <h3 class="font-bold text-base text-navy mb-4">Operational Pattern vs Workload Index</h3>
+                        <div class="w-full h-64 relative">
+                            <canvas id="welfareChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="bg-navy text-white p-6 rounded-xl shadow-sm border-t-4 border-gold flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-gold font-bold text-sm mb-2">⚖️ Ethical Protocol</h3>
+                            <p class="text-xs text-gray-300 leading-relaxed">
+                                Insights mandate proactive welfare interventions (rest scheduling, counseling) and strictly prohibit disciplinary action[cite: 1].
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-4 border-t border-gray-700/80 text-[11px] text-gray-400">
+                            Model: v2.4-Behavioral | Anonymization: SHA-256
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                    <div class="p-5 border-b border-gray-200 bg-gray-50">
+                        <h3 class="font-bold text-base text-navy" id="tblTitle">Priority Welfare Interventions</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-200 text-navy uppercase font-bold text-xs">
+                                <tr>
+                                    <th class="p-4">Personnel ID</th>
+                                    <th class="p-4">Duty Hrs</th>
+                                    <th class="p-4">Leave Denials[cite: 1]</th>
+                                    <th class="p-4">Risk Score</th>
+                                    <th class="p-4">Status</th>
+                                    <th class="p-4 text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody" class="divide-y divide-gray-200 font-medium"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Alert Toast -->
+    <div id="toast" class="hidden fixed bottom-6 right-6 z-50 bg-navy text-white px-5 py-3 rounded-lg shadow-2xl border-l-4 border-alert-green flex items-center space-x-3">
+        <span class="text-xl">✅</span>
+        <p class="text-sm font-medium" id="toastMsg"></p>
+    </div>
+
+    <!-- Initialization & Logic -->
+    <script>
+        // --- 1. BOOT SEQUENCE (Splash to Login) ---
+        window.addEventListener('load', () => {
+            // Keep splash on screen for 2 seconds
+            setTimeout(() => {
+                const splash = document.getElementById('splashScreen');
+                splash.classList.remove('opacity-100');
+                splash.classList.add('opacity-0');
+                
+                // Wait for fade out, then hide splash and show login
+                setTimeout(() => {
+                    splash.classList.add('hidden');
+                    const login = document.getElementById('loginScreen');
+                    login.classList.remove('hidden');
+                    // Tiny delay to trigger CSS transition
+                    setTimeout(() => {
+                        login.classList.remove('opacity-0');
+                        login.classList.add('opacity-100');
+                    }, 50);
+                }, 700);
+            }, 2000);
+        });
+
+        // --- 2. AUTHENTICATION LOGIC ---
+        function handleLogin(e) {
+            e.preventDefault();
+            const btn = document.getElementById('loginBtn');
+            const originalText = btn.innerHTML;
+            
+            // Show loading state
+            btn.innerHTML = `<svg class="animate-spin h-5 w-5 text-gold" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> <span>Verifying...</span>`;
+            
+            // Simulate API delay
+            setTimeout(() => {
+                const loginScreen = document.getElementById('loginScreen');
+                loginScreen.classList.remove('opacity-100');
+                loginScreen.classList.add('opacity-0');
+                
+                setTimeout(() => {
+                    loginScreen.classList.add('hidden');
+                    const mainApp = document.getElementById('mainApp');
+                    mainApp.classList.remove('hidden');
+                    
+                    // Set correct view based on login selection
+                    const selectedRole = document.getElementById('loginRole').value;
+                    document.getElementById('roleToggle').value = selectedRole;
+                    switchView();
+                    
+                    // Fade in app
+                    setTimeout(() => {
+                        mainApp.classList.remove('opacity-0');
+                        mainApp.classList.add('opacity-100');
+                        btn.innerHTML = originalText; // reset button
+                    }, 50);
+                }, 500);
+            }, 1200);
+        }
+
+        function logout() {
+            document.getElementById('mainApp').classList.add('hidden', 'opacity-0');
+            const login = document.getElementById('loginScreen');
+            login.classList.remove('hidden');
+            setTimeout(() => login.classList.remove('opacity-0'), 50);
+        }
+
+        // --- 3. DASHBOARD LOGIC (Same as before) ---
+        const personnelData = [
+            { id: "CAPF-8402", duty: 14.5, leave: 3, score: 87, level: "HIGH RISK", color: "bg-red-100 text-red-700" },
+            { id: "CAPF-6119", duty: 12.0, leave: 2, score: 68, level: "MEDIUM", color: "bg-amber-100 text-amber-700" },
+            { id: "CAPF-4401", duty: 8.5,  leave: 0, score: 24, level: "STABLE", color: "bg-green-100 text-green-700" }
+        ];
+
+        function loadTable() {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            personnelData.forEach(p => {
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50 border-b border-gray-100">
+                        <td class="p-4 font-bold text-navy">${p.id}</td>
+                        <td class="p-4">${p.duty} hrs</td>
+                        <td class="p-4 font-bold ${p.leave > 0 ? 'text-red-600' : 'text-green-600'}">${p.leave} Denied</td>
+                        <td class="p-4 font-black">${p.score} / 100</td>
+                        <td class="p-4"><span class="${p.color} px-2 py-1 rounded text-[10px] font-black tracking-wide">${p.level}</span></td>
+                        <td class="p-4 text-right">
+                            <button onclick="showToast('Intervention Protocol Activated')" class="bg-navy text-gold text-xs px-3 py-1.5 rounded font-bold hover:opacity-80 transition-all">Triage</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function switchView() {
+            const role = document.getElementById("roleToggle").value;
+            const pView = document.getElementById("personnelView");
+            const cView = document.getElementById("commanderView");
+
+            if (role === 'personnel') {
+                pView.classList.remove('hidden');
+                cView.classList.add('hidden');
+            } else {
+                pView.classList.add('hidden');
+                cView.classList.remove('hidden');
+                initChart();
+            }
+        }
+
+        function submitForm(e) {
+            e.preventDefault();
+            showToast("Data encrypted and successfully synced.");
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').innerText = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        let isHindi = false;
+        function toggleLanguage() {
+            isHindi = !isHindi;
+            document.getElementById('langBtnText').innerText = isHindi ? 'English' : 'हिन्दी (Hindi)';
+            // Add translation mapping logic here as needed
+        }
+
+        let chartInstance = null;
+        function initChart() {
+            if (chartInstance) return;
+            const ctx = document.getElementById('welfareChart').getContext('2d');
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Day 7'],
+                    datasets: [
+                        { label: 'Duty Hrs', data: [8, 10, 12, 14, 13, 11, 14], borderColor: '#1B2A47', tension: 0.3 },
+                        { label: 'Workload Index', data: [4, 5, 7, 9, 8, 7, 9], borderColor: '#D4AF37', borderDash: [5,5], tension: 0.3 }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+
+        loadTable();
+    </script>
+</body>
+</html>
