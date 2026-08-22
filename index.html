@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kartavya VION | Enterprise Console</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: '#0F172A',      /* Slate 900 */
+                        navyHover: '#1E293B', /* Slate 800 */
+                        gold: '#B45309',      /* Amber 700 - Muted for minimalism */
+                        surface: '#FFFFFF',
+                        surfaceAlt: '#F8FAFC', /* Slate 50 */
+                        border: '#E2E8F0',    /* Slate 200 */
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #F8FAFC; color: #0F172A; }
+        
+        /* Minimalist UI Elements */
+        .card {
+            background-color: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 8px;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        }
+        
+        .input-field {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid #CBD5E1;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+        .input-field:focus { border-color: #0F172A; }
+
+        /* SPA View Transitions */
+        .view-section { display: none; animation: fadeIn 0.3s ease; }
+        .view-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+    </style>
+</head>
+<body class="antialiased overflow-hidden">
+
+    <!-- ========================================== -->
+    <!-- LOGIN GATEWAY -->
+    <!-- ========================================== -->
+    <div id="auth-view" class="fixed inset-0 bg-surfaceAlt flex items-center justify-center z-50">
+        <div class="card p-8 w-full max-w-sm">
+            <div class="flex items-center gap-3 mb-6 border-b border-border pb-4">
+                <img src="WhatsApp Image 2026-08-22 at 18.40.33.jpeg" onerror="this.style.display='none'" class="w-8 h-8 rounded border border-border">
+                <h1 class="font-bold text-lg tracking-tight">Kartavya VION</h1>
+            </div>
+            <div class="space-y-4">
+                <button onclick="initApp('commander')" class="w-full flex items-center justify-between p-3 border border-border rounded-lg hover:bg-surfaceAlt transition text-sm font-medium">
+                    <span class="flex items-center gap-2"><i data-lucide="layout-dashboard" class="w-4 h-4 text-slate-500"></i> Command Console</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4 text-slate-400"></i>
+                </button>
+                <button onclick="initApp('personnel')" class="w-full flex items-center justify-between p-3 border border-border rounded-lg hover:bg-surfaceAlt transition text-sm font-medium">
+                    <span class="flex items-center gap-2"><i data-lucide="smartphone" class="w-4 h-4 text-slate-500"></i> Field Application</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4 text-slate-400"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MAIN APPLICATION LAYOUT -->
+    <!-- ========================================== -->
+    <div id="app-view" class="hidden flex h-screen w-full">
+
+        <!-- ----------------------------------------- -->
+        <!-- SIDEBAR NAVIGATION -->
+        <!-- ----------------------------------------- -->
+        <aside id="sidebar" class="w-64 bg-surface border-r border-border flex flex-col z-20">
+            <div class="h-14 flex items-center px-4 border-b border-border">
+                <div class="flex items-center gap-2">
+                    <div class="w-6 h-6 bg-navy text-white rounded flex items-center justify-center font-bold text-xs">KV</div>
+                    <span class="font-bold text-sm">System Console</span>
+                </div>
+            </div>
+
+            <nav class="flex-1 p-3 space-y-1 overflow-y-auto" id="nav-menu">
+                <p class="px-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2 mt-2">Analytics</p>
+                <button onclick="navigate('dashboard')" id="nav-dashboard" class="w-full flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium text-slate-600 hover:bg-surfaceAlt hover:text-navy transition">
+                    <i data-lucide="bar-chart-2" class="w-4 h-4"></i> Overview
+                </button>
+                <button onclick="navigate('interventions')" id="nav-interventions" class="w-full flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium text-slate-600 hover:bg-surfaceAlt hover:text-navy transition">
+                    <i data-lucide="users" class="w-4 h-4"></i> Intervention Roster
+                </button>
+                
+                <p class="px-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2 mt-6">Field Tools</p>
+                <button onclick="navigate('personnel-app')" id="nav-personnel-app" class="w-full flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium text-slate-600 hover:bg-surfaceAlt hover:text-navy transition">
+                    <i data-lucide="smartphone" class="w-4 h-4"></i> Welfare Screening
+                </button>
+            </nav>
+
+            <div class="p-3 border-t border-border">
+                <button onclick="logout()" class="w-full flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium text-slate-500 hover:bg-red-50 hover:text-red-600 transition">
+                    <i data-lucide="log-out" class="w-4 h-4"></i> Sign Out
+                </button>
+            </div>
+        </aside>
+
+        <!-- ----------------------------------------- -->
+        <!-- MAIN CONTENT AREA -->
+        <!-- ----------------------------------------- -->
+        <div class="flex-1 flex flex-col h-screen overflow-hidden relative">
+            
+            <!-- TOP HEADER -->
+            <header class="h-14 bg-surface border-b border-border flex items-center justify-between px-6 z-10 shrink-0">
+                <div class="flex items-center gap-3">
+                    <button class="md:hidden text-slate-500 hover:text-navy"><i data-lucide="menu" class="w-5 h-5"></i></button>
+                    <h2 id="header-title" class="text-sm font-semibold text-navy">Dashboard Overview</h2>
+                </div>
+                <div class="flex items-center gap-4">
+                    <span class="text-[11px] font-medium text-slate-500 bg-surfaceAlt px-2 py-1 rounded border border-border">EN / HI</span>
+                    <div class="w-7 h-7 rounded bg-navy text-white flex items-center justify-center text-xs font-bold">CO</div>
+                </div>
+            </header>
+
+            <!-- ROUTING CONTAINER -->
+            <main class="flex-1 overflow-x-hidden overflow-y-auto p-6 md:p-8">
+                
+                <!-- 1. DASHBOARD VIEW -->
+                <div id="view-dashboard" class="view-section active max-w-6xl mx-auto space-y-6">
+                    <!-- KPI Row -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div class="card p-4">
+                            <p class="text-xs font-semibold text-slate-500 uppercase">Avg Workload Index</p>
+                            <p class="text-2xl font-bold text-navy mt-1">7.1 <span class="text-sm font-normal text-slate-400">/ 10</span></p>
+                        </div>
+                        <div class="card p-4">
+                            <p class="text-xs font-semibold text-slate-500 uppercase">Leave Denials (Return)[cite: 1]</p>
+                            <p class="text-2xl font-bold text-navy mt-1">06</p>
+                        </div>
+                        <div class="card p-4">
+                            <p class="text-xs font-semibold text-slate-500 uppercase">Critical Risks</p>
+                            <p class="text-2xl font-bold text-red-600 mt-1">01</p>
+                        </div>
+                        <div class="card p-4">
+                            <p class="text-xs font-semibold text-slate-500 uppercase">Unit Readiness</p>
+                            <p class="text-2xl font-bold text-emerald-600 mt-1">82%</p>
+                        </div>
+                    </div>
+
+                    <!-- Chart Row -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="card p-5 lg:col-span-2">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-sm font-semibold text-navy">Operational Stress Correlation</h3>
+                            </div>
+                            <div class="w-full h-64"><canvas id="mainChart"></canvas></div>
+                        </div>
+                        
+                        <div class="card p-5 flex flex-col bg-navy text-white">
+                            <h3 class="text-sm font-semibold text-gold mb-3 border-b border-slate-700 pb-2">Ethical Protocol</h3>
+                            <p class="text-xs text-slate-300 leading-relaxed">
+                                AI-driven insights mandate proactive welfare interventions (e.g., rest scheduling, counseling).<br><br>
+                                <strong class="text-white">Disciplinary action based on psychological profiling is strictly prohibited.</strong>
+                            </p>
+                            <div class="mt-auto pt-4 flex justify-between text-[10px] text-slate-400 font-mono">
+                                <span>Model: v2.4</span>
+                                <span>AES-256 Encrypted</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. INTERVENTION ROSTER VIEW -->
+                <div id="view-interventions" class="view-section max-w-6xl mx-auto">
+                    <div class="card overflow-hidden">
+                        <div class="p-4 border-b border-border bg-surfaceAlt flex justify-between items-center">
+                            <h3 class="text-sm font-semibold text-navy">Priority Triage Roster</h3>
+                            <button class="text-xs bg-white border border-border px-3 py-1.5 rounded shadow-sm font-medium hover:bg-gray-50">Export CSV</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-surface border-b border-border text-xs text-slate-500 uppercase tracking-wider">
+                                    <tr>
+                                        <th class="px-4 py-3 font-medium">Personnel ID</th>
+                                        <th class="px-4 py-3 font-medium">Duty Hrs</th>
+                                        <th class="px-4 py-3 font-medium">Leave Denials[cite: 1]</th>
+                                        <th class="px-4 py-3 font-medium">Risk Score</th>
+                                        <th class="px-4 py-3 font-medium">Status</th>
+                                        <th class="px-4 py-3 text-right font-medium">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rosterBody" class="divide-y divide-border text-slate-700">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. PERSONNEL MOBILE APP VIEW -->
+                <div id="view-personnel-app" class="view-section max-w-md mx-auto space-y-4">
+                    
+                    <div class="card p-4 border-l-4 border-l-navy flex justify-between items-center">
+                        <div>
+                            <h2 class="text-lg font-bold text-navy tracking-tight">CAPF-8402</h2>
+                            <p class="text-xs text-slate-500">Northern Sector • Bn 14</p>
+                        </div>
+                        <span class="bg-emerald-100 text-emerald-700 text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wider">Active</span>
+                    </div>
+
+                    <!-- Clinical Screening Form[cite: 1] -->
+                    <div class="card p-5">
+                        <div class="flex items-center gap-2 mb-4 border-b border-border pb-3">
+                            <i data-lucide="clipboard-list" class="w-4 h-4 text-slate-600"></i>
+                            <h3 class="text-sm font-semibold text-navy">Psychological Screening[cite: 1]</h3>
+                        </div>
+                        
+                        <form onsubmit="submitReport(event)" class="space-y-5">
+                            <!-- Q1 -->
+                            <div>
+                                <label class="text-xs font-semibold text-slate-700 block mb-2">
+                                    1. Over the past 2 weeks, how often have you felt overwhelmed by operational duties?[cite: 1]
+                                </label>
+                                <select required class="input-field">
+                                    <option value="" disabled selected>Select frequency...</option>
+                                    <option value="0">Not at all</option>
+                                    <option value="1">Several days</option>
+                                    <option value="2">More than half the days</option>
+                                    <option value="3">Nearly every day</option>
+                                </select>
+                            </div>
+
+                            <!-- Q2 -->
+                            <div>
+                                <label class="text-xs font-semibold text-slate-700 block mb-2">
+                                    2. Have you experienced difficulty falling asleep or staying asleep?[cite: 1]
+                                </label>
+                                <select required class="input-field">
+                                    <option value="" disabled selected>Select frequency...</option>
+                                    <option value="0">Not at all</option>
+                                    <option value="1">Several days</option>
+                                    <option value="2">More than half the days</option>
+                                    <option value="3">Nearly every day</option>
+                                </select>
+                            </div>
+
+                            <!-- Basic Sliders -->
+                            <div class="pt-2 border-t border-border">
+                                <label class="text-xs font-semibold text-slate-700 block mb-2 flex justify-between">
+                                    <span>Perceived Workload</span> <span class="text-slate-500">1-10</span>
+                                </label>
+                                <input type="range" class="w-full accent-navy" min="1" max="10" value="6">
+                            </div>
+
+                            <button type="submit" class="w-full bg-navy text-white text-sm font-semibold py-2.5 rounded-lg hover:bg-navyHover transition mt-2">
+                                Submit Encrypted Assessment
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Toast UI -->
+    <div id="toast" class="fixed bottom-4 right-4 bg-navy text-white text-sm font-medium px-4 py-3 rounded shadow-lg transition-all transform translate-y-10 opacity-0 z-50">
+        <span id="toastMsg"></span>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // Init Icons
+        lucide.createIcons();
+
+        // --- SPA ROUTING LOGIC ---
+        function initApp(role) {
+            document.getElementById('auth-view').classList.add('hidden');
+            document.getElementById('app-view').classList.remove('hidden');
+
+            const sidebar = document.getElementById('sidebar');
+            
+            if (role === 'commander') {
+                sidebar.classList.remove('hidden');
+                navigate('dashboard'); // Default route for commander
+            } else {
+                sidebar.classList.add('hidden'); // Hide sidebar for mobile view
+                navigate('personnel-app'); // Default route for personnel
+            }
+        }
+
+        function navigate(viewId) {
+            // 1. Hide all views
+            document.querySelectorAll('.view-section').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            // 2. Remove active state from all nav buttons
+            document.querySelectorAll('#nav-menu button').forEach(btn => {
+                btn.classList.remove('bg-surfaceAlt', 'text-navy', 'shadow-sm');
+                btn.classList.add('text-slate-600');
+            });
+
+            // 3. Show targeted view
+            const targetView = document.getElementById(`view-${viewId}`);
+            if (targetView) targetView.classList.add('active');
+
+            // 4. Highlight active nav button (if it exists)
+            const activeBtn = document.getElementById(`nav-${viewId}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-600');
+                activeBtn.classList.add('bg-surfaceAlt', 'text-navy', 'shadow-sm');
+            }
+
+            // 5. Update Header Title
+            const titles = {
+                'dashboard': 'Dashboard Overview',
+                'interventions': 'Intervention Roster',
+                'personnel-app': 'Field Screening Application'
+            };
+            document.getElementById('header-title').innerText = titles[viewId] || 'Kartavya VION';
+
+            // 6. Fix Chart.js rendering issue inside hidden divs
+            if (viewId === 'dashboard' && chartInstance) {
+                chartInstance.update();
+            } else if (viewId === 'dashboard' && !chartInstance) {
+                renderChart();
+            }
+        }
+
+        function logout() {
+            document.getElementById('app-view').classList.add('hidden');
+            document.getElementById('auth-view').classList.remove('hidden');
+            
+            // Clear chart to prevent canvas context errors on re-login
+            if(chartInstance) {
+                chartInstance.destroy();
+                chartInstance = null;
+            }
+        }
+
+        // --- DATA INJECTION ---
+        const rosterData = [
+            { id: "CAPF-8402", duty: "14.5h", leave: 3, score: 87, status: "Critical", style: "bg-red-50 text-red-700 border-red-200" },
+            { id: "CAPF-6119", duty: "12.0h", leave: 1, score: 68, status: "Review", style: "bg-orange-50 text-orange-700 border-orange-200" },
+            { id: "CAPF-4401", duty: "8.5h",  leave: 0, score: 24, status: "Stable", style: "bg-emerald-50 text-emerald-700 border-emerald-200" }
+        ];
+
+        function loadRoster() {
+            const tbody = document.getElementById('rosterBody');
+            tbody.innerHTML = '';
+            rosterData.forEach(row => {
+                tbody.innerHTML += `
+                    <tr class="hover:bg-surfaceAlt transition">
+                        <td class="px-4 py-3 font-medium text-navy">${row.id}</td>
+                        <td class="px-4 py-3 text-slate-500">${row.duty}</td>
+                        <td class="px-4 py-3 font-semibold ${row.leave > 0 ? 'text-red-600' : 'text-slate-500'}">${row.leave}</td>
+                        <td class="px-4 py-3 font-semibold text-navy">${row.score}</td>
+                        <td class="px-4 py-3"><span class="px-2 py-1 rounded border text-[10px] font-bold uppercase tracking-wider ${row.style}">${row.status}</span></td>
+                        <td class="px-4 py-3 text-right">
+                            <button onclick="showToast('Intervention initiated for ${row.id}')" class="text-xs font-semibold text-navy hover:underline">Triage</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+        loadRoster();
+
+        // --- FORM HANDLING ---
+        function submitReport(e) {
+            e.preventDefault();
+            // Predefined calculation logic simulated here[cite: 1]
+            showToast("Screening submitted. Risk metrics updated.");
+            e.target.reset();
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').innerText = msg;
+            toast.classList.remove('translate-y-10', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-10', 'opacity-0');
+            }, 3000);
+        }
+
+        // --- CHART.JS RENDERING ---
+        let chartInstance = null;
+        function renderChart() {
+            const ctx = document.getElementById('mainChart').getContext('2d');
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [
+                        { 
+                            label: 'Workload Index', 
+                            data: [4, 5, 7, 9, 8, 7, 9], 
+                            borderColor: '#B45309', // Muted Gold
+                            tension: 0.3,
+                            borderWidth: 2,
+                            pointRadius: 3
+                        },
+                        { 
+                            label: 'Duty Hrs', 
+                            data: [8, 10, 12, 14, 13, 11, 14], 
+                            borderColor: '#0F172A', // Navy
+                            borderDash: [5,5], 
+                            tension: 0.3,
+                            borderWidth: 2,
+                            pointRadius: 0
+                        }
+                    ]
+                },
+                options: { 
+                    responsive: true, 
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { font: { family: 'Inter', size: 11 } } } },
+                    scales: {
+                        y: { grid: { color: '#F1F5F9' }, border: { display: false } },
+                        x: { grid: { display: false }, border: { display: false } }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
