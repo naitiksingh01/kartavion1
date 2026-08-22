@@ -1,0 +1,62 @@
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+@import 'tailwindcss';
+
+@theme inline {
+  --color-background: #060b14;
+  --color-surface: #0d1525;
+  --color-surface-2: #131e30;
+  --color-border: #1e2d42;
+  --color-olive: #7a8c5e;
+  --color-olive-light: #9aac78;
+  --color-amber: #d4923a;
+  --color-amber-light: #f0b55a;
+  --color-red: #c0392b;
+  --color-red-light: #e74c3c;
+  --color-teal: #2a7c6e;
+  --color-teal-light: #3ea891;
+  --color-muted: #4a5a6b;
+  --color-text: #e8edf5;
+  --color-text-dim: #8899aa;
+  --font-display: 'Rajdhani', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--color-background);
+  color: var(--color-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-muted);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+.font-mono {
+  font-family: var(--font-mono);
+}
